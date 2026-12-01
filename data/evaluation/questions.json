@@ -642,6 +642,72 @@
       "answer_keywords": [],
       "relevant_sources": [],
       "notes": "grep for 'memcached' finds nothing."
+    },
+    {
+      "id": "rl-dev-unknown-01",
+      "question": "What is the current inventory in the FastAPI maintainers private warehouse?",
+      "category": "insufficient-evidence",
+      "split": "dev",
+      "answerability": "insufficient_evidence",
+      "expected_answer_points": [],
+      "answer_keywords": [],
+      "relevant_sources": [],
+      "notes": "External or private fact not available in FastAPI documentation; development only."
+    },
+    {
+      "id": "rl-dev-unknown-02",
+      "question": "What is the exact serial number of my production server motherboard?",
+      "category": "insufficient-evidence",
+      "split": "dev",
+      "answerability": "insufficient_evidence",
+      "expected_answer_points": [],
+      "answer_keywords": [],
+      "relevant_sources": [],
+      "notes": "External or private fact not available in FastAPI documentation; development only."
+    },
+    {
+      "id": "rl-dev-unknown-03",
+      "question": "What is the password for our private staging database?",
+      "category": "insufficient-evidence",
+      "split": "dev",
+      "answerability": "insufficient_evidence",
+      "expected_answer_points": [],
+      "answer_keywords": [],
+      "relevant_sources": [],
+      "notes": "External or private fact not available in FastAPI documentation; development only."
+    },
+    {
+      "id": "rl-dev-unknown-04",
+      "question": "Which player won my local chess clubs last match?",
+      "category": "insufficient-evidence",
+      "split": "dev",
+      "answerability": "insufficient_evidence",
+      "expected_answer_points": [],
+      "answer_keywords": [],
+      "relevant_sources": [],
+      "notes": "External or private fact not available in FastAPI documentation; development only."
+    },
+    {
+      "id": "rl-dev-unknown-05",
+      "question": "What is the balance in my personal bank account?",
+      "category": "insufficient-evidence",
+      "split": "dev",
+      "answerability": "insufficient_evidence",
+      "expected_answer_points": [],
+      "answer_keywords": [],
+      "relevant_sources": [],
+      "notes": "External or private fact not available in FastAPI documentation; development only."
+    },
+    {
+      "id": "rl-dev-unknown-06",
+      "question": "What was the weather at my office at noon yesterday?",
+      "category": "insufficient-evidence",
+      "split": "dev",
+      "answerability": "insufficient_evidence",
+      "expected_answer_points": [],
+      "answer_keywords": [],
+      "relevant_sources": [],
+      "notes": "External or private fact not available in FastAPI documentation; development only."
     }
   ]
 }
