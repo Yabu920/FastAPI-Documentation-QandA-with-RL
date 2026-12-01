@@ -22,11 +22,24 @@ def test_selected_arm_update_and_checkpoint():
 
 def test_context_and_reward():
     assert context_features("What is X?", []).shape == (FEATURE_DIM,)
-    q = Question("q", "What is X?", "direct", "dev", "answerable",
-                 answer_keywords=[["X"]], relevant_sources=["a.md"])
-    record = AnswerRecord(q.question, "X", False, None, "X",
-                          citations=[{"source": "a.md"}],
-                          sentences=[{"supported": True}])
+    q = Question(
+        "q",
+        "What is X?",
+        "direct",
+        "dev",
+        "answerable",
+        answer_keywords=[["X"]],
+        relevant_sources=["a.md"],
+    )
+    record = AnswerRecord(
+        q.question,
+        "X",
+        False,
+        None,
+        "X",
+        citations=[{"source": "a.md"}],
+        sentences=[{"supported": True}],
+    )
     assert reward(record, q, 100)[0] == pytest.approx(0.99)
     record.answer = "Y"
     assert reward(record, q, 100)[0] == pytest.approx(-2.01)

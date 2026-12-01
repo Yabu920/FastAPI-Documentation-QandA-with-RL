@@ -9,11 +9,19 @@ def test_replay_has_no_held_out_updates():
     for split in ("dev", "val", "test"):
         for i in range(2):
             for arm in ACTIONS:
-                rows.append(dict(id=f"{split}-{i}", split=split, action=arm,
-                                 features=[1, 0.2, 0.3, 0.4, 1],
-                                 reward=1.0 if arm == 3 else -1.0,
-                                 abstained=arm == 0, answerable=True,
-                                 proxy_correct=arm == 3, tokens=arm*10))
+                rows.append(
+                    {
+                        "id": f"{split}-{i}",
+                        "split": split,
+                        "action": arm,
+                        "features": [1, 0.2, 0.3, 0.4, 1],
+                        "reward": 1.0 if arm == 3 else -1.0,
+                        "abstained": arm == 0,
+                        "answerable": True,
+                        "proxy_correct": arm == 3,
+                        "tokens": arm * 10,
+                    }
+                )
     result = replay(rows, seeds=range(3), epochs=4)
     changed = deepcopy(rows)
     for row in changed:
@@ -38,7 +46,9 @@ def test_collect_actual_rag_outputs_and_token_cost(tiny_chunks):
     question = Question(
         "test-real-collection",
         "How do I make a query parameter optional?",
-        "direct", "dev", "answerable",
+        "direct",
+        "dev",
+        "answerable",
         answer_keywords=[["None"]],
         relevant_sources=["tutorial/query-params.md"],
     )
@@ -46,8 +56,7 @@ def test_collect_actual_rag_outputs_and_token_cost(tiny_chunks):
     assert [r["action"] for r in rows] == list(ACTIONS)
     assert all(r["tokens"] > 0 for r in rows if r["action"])
     assert all(
-        r["token_kind"] == "estimated_prompt_output_tokens"
-        for r in rows if r["action"]
+        r["token_kind"] == "estimated_prompt_output_tokens" for r in rows if r["action"]
     )
     assert rows[-1]["abstained"] and rows[-1]["tokens"] == 0
     assert rows[-1]["reward"] == 0
