@@ -1,0 +1,293 @@
+{
+  "retriever": "bm25",
+  "generator": "extractive",
+  "model": "none (extractive)",
+  "penalty": 0.0001,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "settings": {
+    "corpus": {
+      "documents_dir": "data/documents/fastapi",
+      "docs_subdir": "docs",
+      "docs_src_subdir": "docs_src",
+      "chunks_path": "data/processed/chunks.jsonl",
+      "report_path": "data/processed/corpus_report.json",
+      "chunk_size_words": 180,
+      "chunk_overlap_words": 40,
+      "exclude_files": [
+        "_llm-test.md"
+      ],
+      "doc_version": "unknown"
+    },
+    "retrieval": {
+      "method": "bm25",
+      "top_k": 5,
+      "max_per_source": null,
+      "dense_model": "sentence-transformers/all-MiniLM-L6-v2",
+      "artifacts_dir": "artifacts",
+      "bm25_k1": 1.5,
+      "bm25_b": 0.75
+    },
+    "generation": {
+      "generator": "extractive",
+      "model": "google/flan-t5-base",
+      "dtype": "float32",
+      "max_new_tokens": 128,
+      "passages_for_generation": 3,
+      "include_code_in_prompt": true,
+      "min_retrieval_score": 0,
+      "min_sentence_support": 0.35,
+      "min_supported_fraction": 0.5
+    },
+    "evaluation": {
+      "questions_path": "data/evaluation/questions.json",
+      "k": 5,
+      "relevance_level": "source",
+      "reports_dir": "reports",
+      "predictions_dir": "reports/predictions"
+    }
+  },
+  "epochs": 20,
+  "evidence": "Actual offline RAG outputs; replayed labelled correctness proxy; estimated tokens for extractive mode.",
+  "best_fixed_dev": 0,
+  "results": [
+    {
+      "split": "val",
+      "policy": "linucb",
+      "seeds": 5,
+      "mean_reward": 0.0,
+      "mean_reward_sd": 0.0,
+      "coverage": 0.0,
+      "coverage_sd": 0.0,
+      "proxy_accuracy": null,
+      "proxy_accuracy_sd": null,
+      "mean_tokens": 0.0,
+      "mean_tokens_sd": 0.0,
+      "false_abstention": 1.0,
+      "false_abstention_sd": 0.0,
+      "correct_abstention": 1.0,
+      "correct_abstention_sd": 0.0,
+      "action_counts": {
+        "1": 0,
+        "3": 0,
+        "5": 0,
+        "0": 70
+      }
+    },
+    {
+      "split": "val",
+      "policy": "random",
+      "seeds": 5,
+      "mean_reward": -1.1976914285714286,
+      "mean_reward_sd": 0.32852693725949184,
+      "coverage": 0.8,
+      "coverage_sd": 0.15485345277627716,
+      "proxy_accuracy": 0.19296536796536795,
+      "proxy_accuracy_sd": 0.10441591869243584,
+      "mean_tokens": 691.2,
+      "mean_tokens_sd": 141.7455088731713,
+      "false_abstention": 0.2,
+      "false_abstention_sd": 0.191847740553689,
+      "correct_abstention": 0.2,
+      "correct_abstention_sd": 0.2738612787525831,
+      "action_counts": {
+        "1": 17,
+        "3": 18,
+        "5": 21,
+        "0": 14
+      }
+    },
+    {
+      "split": "val",
+      "policy": "cheapest_retrieval",
+      "seeds": 5,
+      "mean_reward": -1.388557142857143,
+      "mean_reward_sd": 0.0,
+      "coverage": 1.0,
+      "coverage_sd": 0.0,
+      "proxy_accuracy": 0.21428571428571427,
+      "proxy_accuracy_sd": 0.0,
+      "mean_tokens": 314.14285714285717,
+      "mean_tokens_sd": 0.0,
+      "false_abstention": 0.0,
+      "false_abstention_sd": 0.0,
+      "correct_abstention": 0.0,
+      "correct_abstention_sd": 0.0,
+      "action_counts": {
+        "1": 70,
+        "3": 0,
+        "5": 0,
+        "0": 0
+      }
+    },
+    {
+      "split": "val",
+      "policy": "best_fixed_dev",
+      "seeds": 5,
+      "mean_reward": 0.0,
+      "mean_reward_sd": 0.0,
+      "coverage": 0.0,
+      "coverage_sd": 0.0,
+      "proxy_accuracy": null,
+      "proxy_accuracy_sd": null,
+      "mean_tokens": 0.0,
+      "mean_tokens_sd": 0.0,
+      "false_abstention": 1.0,
+      "false_abstention_sd": 0.0,
+      "correct_abstention": 1.0,
+      "correct_abstention_sd": 0.0,
+      "action_counts": {
+        "1": 0,
+        "3": 0,
+        "5": 0,
+        "0": 70
+      }
+    },
+    {
+      "split": "val",
+      "policy": "always_abstain",
+      "seeds": 5,
+      "mean_reward": 0.0,
+      "mean_reward_sd": 0.0,
+      "coverage": 0.0,
+      "coverage_sd": 0.0,
+      "proxy_accuracy": null,
+      "proxy_accuracy_sd": null,
+      "mean_tokens": 0.0,
+      "mean_tokens_sd": 0.0,
+      "false_abstention": 1.0,
+      "false_abstention_sd": 0.0,
+      "correct_abstention": 1.0,
+      "correct_abstention_sd": 0.0,
+      "action_counts": {
+        "1": 0,
+        "3": 0,
+        "5": 0,
+        "0": 70
+      }
+    },
+    {
+      "split": "test",
+      "policy": "linucb",
+      "seeds": 5,
+      "mean_reward": 0.0,
+      "mean_reward_sd": 0.0,
+      "coverage": 0.0,
+      "coverage_sd": 0.0,
+      "proxy_accuracy": null,
+      "proxy_accuracy_sd": null,
+      "mean_tokens": 0.0,
+      "mean_tokens_sd": 0.0,
+      "false_abstention": 1.0,
+      "false_abstention_sd": 0.0,
+      "correct_abstention": 1.0,
+      "correct_abstention_sd": 0.0,
+      "action_counts": {
+        "1": 0,
+        "3": 0,
+        "5": 0,
+        "0": 180
+      }
+    },
+    {
+      "split": "test",
+      "policy": "random",
+      "seeds": 5,
+      "mean_reward": -1.0234027777777779,
+      "mean_reward_sd": 0.09796189709871393,
+      "coverage": 0.7388888888888889,
+      "coverage_sd": 0.08002700161604406,
+      "proxy_accuracy": 0.22923755682376373,
+      "proxy_accuracy_sd": 0.06284455288183757,
+      "mean_tokens": 622.9166666666667,
+      "mean_tokens_sd": 76.07619586414988,
+      "false_abstention": 0.2774193548387097,
+      "false_abstention_sd": 0.05859968427285468,
+      "correct_abstention": 0.16,
+      "correct_abstention_sd": 0.2607680962081059,
+      "action_counts": {
+        "1": 45,
+        "3": 41,
+        "5": 50,
+        "0": 44
+      }
+    },
+    {
+      "split": "test",
+      "policy": "cheapest_retrieval",
+      "seeds": 5,
+      "mean_reward": -1.0914000000000001,
+      "mean_reward_sd": 0.0,
+      "coverage": 0.9444444444444444,
+      "coverage_sd": 0.0,
+      "proxy_accuracy": 0.29411764705882354,
+      "proxy_accuracy_sd": 0.0,
+      "mean_tokens": 358.44444444444446,
+      "mean_tokens_sd": 0.0,
+      "false_abstention": 0.06451612903225806,
+      "false_abstention_sd": 0.0,
+      "correct_abstention": 0.0,
+      "correct_abstention_sd": 0.0,
+      "action_counts": {
+        "1": 180,
+        "3": 0,
+        "5": 0,
+        "0": 0
+      }
+    },
+    {
+      "split": "test",
+      "policy": "best_fixed_dev",
+      "seeds": 5,
+      "mean_reward": 0.0,
+      "mean_reward_sd": 0.0,
+      "coverage": 0.0,
+      "coverage_sd": 0.0,
+      "proxy_accuracy": null,
+      "proxy_accuracy_sd": null,
+      "mean_tokens": 0.0,
+      "mean_tokens_sd": 0.0,
+      "false_abstention": 1.0,
+      "false_abstention_sd": 0.0,
+      "correct_abstention": 1.0,
+      "correct_abstention_sd": 0.0,
+      "action_counts": {
+        "1": 0,
+        "3": 0,
+        "5": 0,
+        "0": 180
+      }
+    },
+    {
+      "split": "test",
+      "policy": "always_abstain",
+      "seeds": 5,
+      "mean_reward": 0.0,
+      "mean_reward_sd": 0.0,
+      "coverage": 0.0,
+      "coverage_sd": 0.0,
+      "proxy_accuracy": null,
+      "proxy_accuracy_sd": null,
+      "mean_tokens": 0.0,
+      "mean_tokens_sd": 0.0,
+      "false_abstention": 1.0,
+      "false_abstention_sd": 0.0,
+      "correct_abstention": 1.0,
+      "correct_abstention_sd": 0.0,
+      "action_counts": {
+        "1": 0,
+        "3": 0,
+        "5": 0,
+        "0": 180
+      }
+    }
+  ],
+  "warnings": [
+    "High false abstention: reward may encourage silence"
+  ]
+}
