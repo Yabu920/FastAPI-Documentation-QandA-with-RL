@@ -131,17 +131,39 @@ class DocQAPipeline:
     # ------------------------------------------------------------------ steps
     def retrieve(self, question: str, k: int | None = None) -> list[RetrievedChunk]:
         question = self._validate(question)
-        return self.retriever.search(question, k or self.cfg.retrieval.top_k)
+        depth = self.cfg.retrieval.top_k if k is None else k
+        if isinstance(depth, bool) or not isinstance(depth, int) or depth < 1:
+            raise ValueError("retrieval depth must be a positive integer")
+        return self.retriever.search(question, depth)
 
-    def answer(self, question: str) -> AnswerRecord:
+    def answer(
+        self, question: str, *, k: int | None = None,
+        ranked: list[RetrievedChunk] | None = None,
+    ) -> AnswerRecord:
+        """Explicit depth uses the same number of passages for generation.
+
+        The default Class 2 behavior is unchanged; a shared ranking may be
+        supplied to make depth comparisons consistent.
+        """
         question = self._validate(question)
         g = self.cfg.generation
         timings: dict[str, float] = {}
 
+        depth = self.cfg.retrieval.top_k if k is None else k
+        if isinstance(depth, bool) or not isinstance(depth, int) or depth < 1:
+            raise ValueError("retrieval depth must be a positive integer")
+        if ranked is not None and k is None:
+            raise ValueError("a precomputed ranking requires explicit k")
+        cap = g.passages_for_generation if k is None else depth
         t0 = time.perf_counter()
-        results = self.retriever.search(question, self.cfg.retrieval.top_k)
+        if ranked is not None:
+            results = list(ranked[:depth])
+        elif k is None:
+            results = self.retrieve(question, depth)
+        else:
+            results = self.retrieve(question, max(5, depth))[:depth]
         timings["retrieval"] = time.perf_counter() - t0
-        passages = results[: g.passages_for_generation]
+        passages = results[:cap]
         base = {
             "question": question,
             "passages": [
@@ -151,8 +173,8 @@ class DocQAPipeline:
             "generator": self.generator.name,
             "model": self.generator.model_name,
             "settings": {
-                "top_k": self.cfg.retrieval.top_k,
-                "passages_for_generation": g.passages_for_generation,
+                "top_k": depth,
+                "passages_for_generation": cap,
                 "min_retrieval_score": g.min_retrieval_score,
                 "min_sentence_support": g.min_sentence_support,
                 "min_supported_fraction": g.min_supported_fraction,
