@@ -137,7 +137,10 @@ class DocQAPipeline:
         return self.retriever.search(question, depth)
 
     def answer(
-        self, question: str, *, k: int | None = None,
+        self,
+        question: str,
+        *,
+        k: int | None = None,
         ranked: list[RetrievedChunk] | None = None,
     ) -> AnswerRecord:
         """Explicit depth uses the same number of passages for generation.
