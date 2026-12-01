@@ -19,10 +19,10 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "matplotlib>=3.8"]
-server = ["fastapi>=0.110", "uvicorn[standard]>=0.29"]
+server = ["fastapi>=0.110", "pydantic>=2,<3", "uvicorn[standard]>=0.29"]
 # Installed by the group CI (`pip install -e ".[dev,test]"`); httpx is needed by
 # fastapi.testclient so the API in server/app.py can be tested without a live server.
-test = ["pytest>=8", "httpx>=0.27", "fastapi>=0.110"]
+test = ["pytest>=8", "httpx>=0.27", "fastapi>=0.110", "pydantic>=2,<3"]
 
 [project.scripts]
 docqa = "docqa.cli:main"

@@ -74,3 +74,10 @@ Thumbs.db
 *.tmp
 *.bak
 *.orig
+
+# Class 3 lightweight environment
+.venv-rl/
+
+# Local diagnostics and non-submission reproduction runs
+/dev-diagnostics.json
+/reports/reproductions/

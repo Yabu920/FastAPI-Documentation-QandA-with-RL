@@ -63,6 +63,12 @@
   required
 />
     <button id="b" type="submit">Ask</button>
+    <label for="mode">Policy</label>
+    <select id="mode" style="max-width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)">
+      <option value="/ask">Class 2 — ordinary Q&amp;A</option>
+      <option value="/rl/ask">Class 3 — original LinUCB</option>
+      <option value="/rl/context/ask">Class 3 — experimental scaled context</option>
+    </select>
   </form>
   <div
     id="out"
@@ -70,6 +76,20 @@
     aria-live="polite"
     aria-atomic="true"
   ></div>
+  <section class="card" aria-labelledby="rl-heading">
+    <h2 id="rl-heading">Learning from feedback — Class 3</h2>
+    <p class="muted">Offline reward replay. Correctness is a labelled proxy, not a human grade. No live learning occurs during the demo.</p>
+    <button id="load-rl" type="button">Load evaluation results</button>
+    <div id="rl-results" role="status" aria-live="polite"></div>
+    <h3>Context experiment — validation only</h3>
+    <p class="muted">Original reward unchanged. These results are not fresh held-out evidence.</p>
+    <button id="load-context" type="button">Compare context experiments</button>
+    <div id="context-results" role="status" aria-live="polite"></div>
+    <h3>Evidence-aware RAG — validation only</h3>
+    <p class="muted">Recorded corpus-based results, unchanged reward. Not a deployed answering policy.</p>
+    <button id="load-quality" type="button">Compare answer quality experiments</button>
+    <div id="quality-results" role="status" aria-live="polite"></div>
+  </section>
 </main>
 <script>
   const f = document.getElementById('f'), q = document.getElementById('q'), b = document.getElementById('b'), out = document.getElementById('out');
@@ -78,9 +98,9 @@
     e.preventDefault();
     b.disabled = true; out.innerHTML = '<div class="card muted">Retrieving and generating…</div>';
     try {
-      const r = await fetch('/ask', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question: q.value})});
+      const r = await fetch(document.getElementById('mode').value, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question: q.value})});
       const d = await r.json();
-      if (!r.ok) { out.innerHTML = `<div class="card bad">${esc(d.detail || r.statusText)}</div>`; return; }
+      if (!r.ok) { out.innerHTML = `<div class="card bad">${esc(Array.isArray(d.detail) ? d.detail.map(e => e.msg || "Invalid input").join("; ") : (d.detail || r.statusText))}</div>`; return; }
       const cites = d.citations.length
         ? `<h3>Sources</h3><ol>${d.citations.map(c => `<li><code>${esc(c.source)}</code> § ${esc(c.section)} <span class="muted">(support ${c.support.toFixed(2)})</span></li>`).join('')}</ol>`
         : `<p class="muted">No citations${d.abstained ? '' : ' (no sentence reached the support threshold)'}.</p>`;
@@ -90,6 +110,8 @@
         <div class="card">
           <div class="answer ${d.abstained ? 'abstain' : ''}">${esc(d.answer)}</div>
           ${d.abstained ? `<p class="muted">Abstained: ${esc(d.abstain_reason)}</p>` : ''}
+          ${d.rl ? '<p class="muted">Frozen LinUCB action: ' + (d.rl.action === 0 ? 'Abstain' : esc(d.rl.action) + ' passages') + ' · ' + esc(d.rl.tokens) + ' token units (' + esc(d.rl.token_kind) + ')</p>' : ''}
+          ${d.rl && d.rl.warning ? `<p class="bad">${esc(d.rl.warning)}</p>` : ''}
           ${cites}
           <p class="muted">${esc(d.retriever)} · ${esc(d.generator)} (${esc(d.model)}) · retrieval ${d.timings.retrieval.toFixed(2)}s · generation ${d.timings.generation.toFixed(2)}s</p>
           <details><summary>Debug: raw model output, sentence support, retrieved passages</summary>
@@ -99,6 +121,64 @@
         </div>`;
     } catch (err) { out.innerHTML = `<div class="card bad">Request failed: ${esc(err)}</div>`; }
     finally { b.disabled = false; }
+  });
+
+  document.getElementById('load-rl').addEventListener('click', async () => {
+    const target = document.getElementById('rl-results');
+    target.textContent = 'Loading evaluation…';
+    try {
+      const r = await fetch('/rl/summary');
+      const data = await r.json();
+      if (!r.ok) throw new Error(typeof data.detail === 'string' ? data.detail : r.statusText);
+      const held = data.results.filter(row => row.split === 'test');
+      const num = v => v == null ? 'n/a' : Number(v).toFixed(3);
+      const pct = v => v == null ? 'n/a' : (100 * Number(v)).toFixed(1) + '%';
+      target.innerHTML = '<p>' + esc(data.evidence) + '</p><p class="muted">' +
+        esc(data.retriever) + ' / ' + esc(data.generator) + ' · ' + esc(data.seeds.length) +
+        ' seeds · best fixed dev action ' + esc(data.best_fixed_dev) + '</p>' +
+        '<div style="overflow:auto"><table style="border-collapse:collapse;width:100%"><thead><tr>' +
+        '<th>Policy</th><th>Reward ± SD</th><th>Coverage</th><th>False abstention</th><th>Correct abstention</th><th>Action counts (1/3/5/0)</th></tr></thead><tbody>' +
+        held.map(row => '<tr><td>' + esc(row.policy) + '</td><td>' + num(row.mean_reward) + ' ± ' +
+        num(row.mean_reward_sd) + '</td><td>' + pct(row.coverage) + '</td><td>' +
+        pct(row.false_abstention) + '</td><td>' + pct(row.correct_abstention) + '</td><td>' +
+        [1,3,5,0].map(a => esc(row.action_counts[String(a)])).join(' / ') + '</td></tr>').join('') +
+        '</tbody></table></div>' + data.warnings.map(w => '<p class="bad">' + esc(w) + '</p>').join('');
+    } catch (err) { target.textContent = String(err); }
+  });
+
+  document.getElementById('load-context').addEventListener('click', async () => {
+    const target = document.getElementById('context-results');
+    target.textContent = 'Loading comparison…';
+    try {
+      const r = await fetch('/rl/context/summary');
+      const data = await r.json();
+      if (!r.ok) throw new Error(typeof data.detail === 'string' ? data.detail : r.statusText);
+      const pct = v => v == null ? 'n/a' : (100 * Number(v)).toFixed(1) + '%';
+      const names = {original:'Original',scaled_context:'Scaled context',scaled_balanced:'Scaled + balanced'};
+      target.innerHTML = '<div style="overflow:auto"><table style="border-collapse:collapse;width:100%"><thead><tr>' +
+        '<th>Variant</th><th>Reward</th><th>Coverage</th><th>Proxy accuracy</th><th>False abstention</th><th>Correct abstention</th></tr></thead><tbody>' +
+        data.results.filter(row => row.policy === 'linucb' && row.split === 'val').map(row =>
+          '<tr><td>' + esc(names[row.experiment] || row.experiment) + '</td><td>' +
+          Number(row.mean_reward).toFixed(3) + '</td><td>' + pct(row.coverage) + '</td><td>' +
+          pct(row.proxy_accuracy) + '</td><td>' + pct(row.false_abstention) + '</td><td>' +
+          pct(row.correct_abstention) + '</td></tr>').join('') +
+        '</tbody></table></div><p class="bad">Coverage improved, but reward and answer quality remain weak. Experimental mode is for research demonstration only.</p>';
+    } catch (err) { target.textContent = String(err); }
+  });
+
+  document.getElementById('load-quality').addEventListener('click', async () => {
+    const target = document.getElementById('quality-results');
+    target.textContent = 'Loading comparison…';
+    try {
+      const r = await fetch('/rl/quality/summary');
+      const d = await r.json();
+      if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : r.statusText);
+      const pct = v => v == null ? 'n/a' : (100 * Number(v)).toFixed(1) + '%';
+      const num = v => v == null ? 'n/a' : Number(v).toFixed(3);
+      target.innerHTML = '<p class="muted">' + esc(d.evidence) + '</p><div style="overflow:auto"><table><thead><tr><th>Pipeline / policy</th><th>Reward ± SD</th><th>Coverage</th><th>Proxy accuracy</th><th>False abstention</th><th>Correct abstention</th><th>Estimated tokens</th></tr></thead><tbody>' +
+        d.results.filter(x => x.split === 'val').map(x => '<tr><td>' + esc(x.experiment) + ' / ' + esc(x.policy) + '</td><td>' + num(x.mean_reward) + ' ± ' + num(x.mean_reward_sd) + '</td><td>' + pct(x.coverage) + '</td><td>' + pct(x.proxy_accuracy) + '</td><td>' + pct(x.false_abstention) + '</td><td>' + pct(x.correct_abstention) + '</td><td>' + num(x.mean_tokens) + '</td></tr>').join('') +
+        '</tbody></table></div><p class="bad">Exploratory validation only. Neither learner beats always-abstain on mean reward.</p>';
+    } catch (err) { target.textContent = String(err); }
   });
 </script>
 </body>
