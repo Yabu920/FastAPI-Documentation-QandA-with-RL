@@ -1,0 +1,10 @@
+{
+  "retrieval": {
+    "method": "bm25",
+    "top_k": 5
+  },
+  "generation": {
+    "generator": "extractive",
+    "min_retrieval_score": 0
+  }
+}
